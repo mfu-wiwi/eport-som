@@ -125,7 +125,7 @@
             </div>
   
             <!-- Add Member Button -->
-            <button class="inline-flex items-center px-4 py-2 bg-[#036E94] text-white text-sm font-medium rounded-lg hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2">
+            <button @click="openLecturerModal" class="inline-flex items-center px-4 py-2 bg-[#036E94] text-white text-sm font-medium rounded-lg hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2">
               <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
               </svg>
@@ -198,6 +198,14 @@
           </button>
         </div>
       </div>
+
+      <!-- Lecturer Selection Modal -->
+      <LecturerListModal
+        :isOpen="isLecturerModalOpen"
+        facultyName="Accounting Faculty"
+        @close="closeLecturerModal"
+        @select-lecturer="handleSelectLecturer"
+      />
     </div>
   </template>
   
@@ -205,8 +213,10 @@
 import { definePageMeta } from '#imports';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAlert } from '~/composables/useAlert';
 
   const router = useRouter();
+  const { showAlert } = useAlert();
 
   definePageMeta({
     layout: 'admin'
@@ -216,6 +226,9 @@ import { useRouter } from 'vue-router';
   const selectedYear = ref('2025')
   const currentPage = ref(1)
   const itemsPerPage = 6
+  
+  // Modal state
+  const isLecturerModalOpen = ref(false)
   
   // Adjusted facultyList to have exactly 15 items to create 3 pages with 6 items per page
   const facultyList = ref([
@@ -353,4 +366,20 @@ import { useRouter } from 'vue-router';
   watch(searchQuery, () => {
     currentPage.value = 1
   })
+
+  // Modal functions
+  const openLecturerModal = () => {
+    isLecturerModalOpen.value = true
+  }
+
+  const closeLecturerModal = () => {
+    isLecturerModalOpen.value = false
+  }
+
+  const handleSelectLecturer = (lecturer: any) => {
+    console.log('Selected lecturer:', lecturer)
+    showAlert('success', 'Lecturer Added', `${lecturer.displayName || lecturer.email} has been added to Accounting Faculty`)
+    closeLecturerModal()
+    // TODO: Add logic to add lecturer to faculty in Firestore
+  }
   </script>

@@ -29,8 +29,14 @@
               </svg>
             </div>
           </div>
-          <button @click="openAddExecutivePopup" class="px-4 py-2 text-white rounded-md text-sm font-medium hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#036E94] transition-colors" style="background-color: #036E94;">
+          <button @click="openAddExecutivePopup" class="px-4 py-2 text-white rounded-md text-sm font-medium hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#036E94] transition-colors mr-2" style="background-color: #036E94;">
             + Add Executive
+          </button>
+          <button @click="openLecturerModal" class="inline-flex items-center px-4 py-2 bg-[#036E94] text-white text-sm font-medium rounded-lg hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+            </svg>
+            Add member
           </button>
         </div>
       </div>
@@ -365,24 +371,37 @@
           </form>
         </div>
       </div>
+
+      <!-- Lecturer Selection Modal -->
+      <LecturerListModal
+        :isOpen="isLecturerModalOpen"
+        facultyName="Dean Office"
+        @close="closeLecturerModal"
+        @select-lecturer="handleSelectLecturer"
+      />
     </div>
   </template>
   
   <script setup lang="ts">
   import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAlert } from '~/composables/useAlert';
   
   definePageMeta({
     layout: 'admin' // Assuming you have an admin layout
   });
   
   const router = useRouter();
+  const { showAlert } = useAlert();
   const searchQuery = ref('');
   const selectedYear = ref('2025'); // Set default value to 2025
   const showAddExecutivePopup = ref(false); // Control for the popup visibility
   const showEditExecutivePopup = ref(false); // Control for the edit popup visibility
   const showDeleteConfirmation = ref(false);
   const executiveToDelete = ref<number | null>(null);
+  
+  // Lecturer modal state
+  const isLecturerModalOpen = ref(false);
   
   // Mock data for Executive Members matching the screenshot
   const executiveMembers = ref([
@@ -600,5 +619,21 @@ import { useRouter } from 'vue-router';
     if (index !== -1) {
       executiveMembers.value.splice(index, 1);
     }
+  };
+
+  // Lecturer modal functions
+  const openLecturerModal = () => {
+    isLecturerModalOpen.value = true;
+  };
+
+  const closeLecturerModal = () => {
+    isLecturerModalOpen.value = false;
+  };
+
+  const handleSelectLecturer = (lecturer: any) => {
+    console.log('Selected lecturer:', lecturer);
+    showAlert('success', 'Lecturer Added', `${lecturer.displayName || lecturer.email} has been added to Dean Office`);
+    closeLecturerModal();
+    // TODO: Add logic to add lecturer to dean office in Firestore
   };
   </script>
